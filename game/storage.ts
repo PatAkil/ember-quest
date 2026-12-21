@@ -44,7 +44,7 @@ const STAMP_KEY = 'retrovibe.ember-quest.run.stamp';
 export interface RunStamp { id: string; writes: number }
 
 export const sameStamp = (a: RunStamp | null, b: RunStamp | null): boolean =>
-  a === b || (a !== null && b !== null && a.id === b.id && a.writes === b.writes);
+  a?.id === b?.id && a?.writes === b?.writes;
 
 export const isRunKey = (key: string | null): boolean => key === null || key === RUN_KEY || key === STAMP_KEY;
 
