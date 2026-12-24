@@ -1,7 +1,8 @@
 export { createLoop } from './loop';
 
 export { createInput, controlHints, BUTTON_KEY } from './input';
-export type { Input, InputOptions, ButtonName, ActionDecl } from './input';
+export type { Input, InputOptions, ButtonName, ControlName, ActionDecl } from './input';
+export { bindTouchPad } from './touch';
 
 export { createScenes } from './scenes';
 export type { SceneMachine } from './scenes';

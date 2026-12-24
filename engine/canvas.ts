@@ -82,18 +82,24 @@ function enlargedFit(whole: number, maxBacking: number): DisplayFit {
   return { backing: maxBacking, display: maxBacking };
 }
 
-export function fitDisplay(logical: FitArea, area: FitArea, maxBacking = MAX_BACKING_SCALE): DisplayFit {
+function devicePixels(pixelRatio: number): number {
+  return Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1;
+}
+
+export function fitDisplay(logical: FitArea, area: FitArea, maxBacking = MAX_BACKING_SCALE, pixelRatio = 1): DisplayFit {
   const ratio = Math.min(area.width / logical.width, area.height / logical.height);
   const fit = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
   const cap = Number.isFinite(maxBacking) ? Math.max(1, Math.floor(maxBacking)) : MAX_BACKING_SCALE;
   if (fit < 1) {return { backing: 1, display: fit };}
-  const whole = Math.floor(fit);
-  return whole <= cap ? { backing: whole, display: whole } : enlargedFit(whole, cap);
+  const density = devicePixels(pixelRatio);
+  const whole = Math.floor(fit * density);
+  const device = whole <= cap ? { backing: whole, display: whole } : enlargedFit(whole, cap);
+  return { backing: device.backing, display: device.display / density };
 }
 
-export function autoFit(pc: PixelCanvas, available: () => FitArea, maxBacking = MAX_BACKING_SCALE): () => void {
+export function autoFit(pc: PixelCanvas, available: () => FitArea, maxBacking = MAX_BACKING_SCALE, pixelRatio: () => number = () => 1): () => void {
   const refit = (): void => {
-    const fit = fitDisplay(pc, available(), maxBacking);
+    const fit = fitDisplay(pc, available(), maxBacking, pixelRatio());
     pc.resize(fit.backing);
     pc.canvas.style.width = `${String(pc.width * fit.display)}px`;
     pc.canvas.style.height = `${String(pc.height * fit.display)}px`;

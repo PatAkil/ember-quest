@@ -1,5 +1,5 @@
 import {
-  createPixelCanvas, autoFit, createInput, createScenes, createParticles, createJuice, createAudio, createCrt, createRuntime,
+  createPixelCanvas, autoFit, bindTouchPad, createInput, createScenes, createParticles, createJuice, createAudio, createCrt, createRuntime,
 } from '../engine';
 import type { FitArea, PixelCanvas } from '../engine';
 import { W, H } from './theme';
@@ -25,22 +25,43 @@ function shellChrome(shell: HTMLElement, canvas: HTMLCanvasElement): FitArea {
 function viewportArea(pc: PixelCanvas): FitArea {
   const shell = document.getElementById('cabinet');
   const chrome = shell ? shellChrome(shell, pc.canvas) : { width: 0, height: 0 };
-  return { width: window.innerWidth - chrome.width, height: window.innerHeight - chrome.height };
+  const room = shell ? { width: shell.clientWidth, height: shell.clientHeight } : { width: window.innerWidth, height: window.innerHeight };
+  return { width: room.width - chrome.width, height: room.height - chrome.height };
+}
+
+const TOUCH_CLASS = 'touch';
+
+function showTouchPad(): void {
+  document.documentElement.classList.add(TOUCH_CLASS);
+  window.dispatchEvent(new Event('resize'));
+}
+
+function touchShell(): boolean {
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  if (coarse) {showTouchPad();} else {window.addEventListener('touchstart', showTouchPad, { once: true, passive: true });}
+  return coarse;
+}
+
+function displayDensity(): number {
+  return document.documentElement.classList.contains(TOUCH_CLASS) ? window.devicePixelRatio : 1;
 }
 
 function mountCanvas(fixedScale: boolean): PixelCanvas {
   const pc = createPixelCanvas({ width: W, height: H, scale: HOLD_SCALE, parent: document.getElementById('screen') });
-  if (!fixedScale) {autoFit(pc, () => viewportArea(pc));}
+  if (!fixedScale) {autoFit(pc, () => viewportArea(pc), undefined, displayDensity);}
   return pc;
 }
 
 export function createApp(fixedScale = false) {
+  const touch = !fixedScale && touchShell();
   const pc = mountCanvas(fixedScale);
   const audio = createAudio();
   const input = createInput(
     [{ button: 'A', label: 'select' }, { button: 'B', label: 'back / gear' }, { button: 'PAUSE', label: 'pause' }],
-    { onFirstKey: () => { audio.unlock(); } },
+    { onFirstKey: () => { audio.unlock(); }, touch },
   );
+  bindTouchPad(input);
+  window.addEventListener('pointerup', () => { audio.unlock(); });
   const scenes = createScenes();
   const particles = createParticles({ width: W, height: H, ambient: 'embers' });
   const juice = createJuice();

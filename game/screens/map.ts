@@ -46,7 +46,7 @@ interface Ink { text: string; color: string }
 const HOLLOW_LINE: Ink = { text: 'YOUR OWN SHADOW', color: C_LOG_HURT };
 const READOUT_MAX_W = W - 2 * SAFE_MARGIN;
 const READOUT_GAP = 8;
-const GEAR_HINT = `${BUTTON_KEY.B.hint} GEAR`;
+const gearHint = (): string => `${BUTTON_KEY.B.hint} GEAR`;
 
 function affixParts(affixes: readonly string[] | undefined): Ink[] {
   const [first, ...rest] = affixes ?? [];
@@ -96,11 +96,11 @@ function restWasted(g: Game): boolean {
 const LOST_NOTICE = 'ANOTHER TAB TOOK THIS RUN - THIS ONE NO LONGER SAVES';
 const NOTICE_Y = 97;
 
-const KEYS_HINT = `UP/DOWN CHOOSE A ROOM   ${BUTTON_KEY.A.hint} ENTER IT`;
+const keysHint = (): string => `UP/DOWN CHOOSE A ROOM   ${BUTTON_KEY.A.hint} ENTER IT`;
 
 function drawKeysHint(g: Game): void {
   if (g.map.reachable.length === 0) {return;}
-  drawTextCentered(g.app.pc.ctx, KEYS_HINT, { width: W, y: NOTICE_Y }, { color: C_DIM, shadow: true });
+  drawTextCentered(g.app.pc.ctx, keysHint(), { width: W, y: NOTICE_Y }, { color: C_DIM, shadow: true });
 }
 
 function drawLostNotice(g: Game): void {
@@ -124,7 +124,7 @@ function mapHeader(g: Game): Ink[] {
   const boss = ENEMIES[g.plan.boss];
   const weak = boss && g.plan.boss !== HOLLOW_ID ? weakParts(boss) : [];
   const note = weak.length ? [{ text: 'BOSS', color: C_DIM }, ...weak] : [];
-  const corner = Math.max(textWidth(`SCORE ${String(g.score)}`, 1), textWidth(GEAR_HINT, 1)) + 4;
+  const corner = Math.max(textWidth(`SCORE ${String(g.score)}`, 1), textWidth(gearHint(), 1)) + 4;
   const tries = [[head, ...note], [headerText(g, false), ...note]];
   return tries.find((parts) => partsWidth(parts) <= READOUT_MAX_W - 2 * corner) ?? [head];
 }
@@ -159,5 +159,5 @@ export function renderMap(g: Game): void {
   drawStatusPanel(g, H - SAFE_MARGIN - STATUS_PANEL_H);
   drawLostNotice(g);
   hudText(pc, `SCORE ${g.score}`, { h: 'right', v: 'top' }, { color: C_TEXT });
-  hudText(pc, GEAR_HINT, { h: 'left', v: 'top' }, { color: C_DIM });
+  hudText(pc, gearHint(), { h: 'left', v: 'top' }, { color: C_DIM });
 }

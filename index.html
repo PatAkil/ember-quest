@@ -2,7 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0b0b0f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Ember Quest</title>
     <style>
       :root { color-scheme: dark; }
@@ -11,6 +15,8 @@
         background: #0b0b0f;
         font-family: ui-monospace, "SF Mono", Menlo, monospace;
         overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
       }
       #cabinet {
         height: 100%;
@@ -44,6 +50,50 @@
         #marquee, #hint { display: none; }
         #bezel { padding: 0; border-radius: 0; box-shadow: none; }
       }
+      .pad { display: none; }
+      html.touch, html.touch body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+      html.touch body {
+        display: grid; box-sizing: border-box;
+        grid-template: "cab cab" minmax(0, 1fr) "left right" auto / 1fr 1fr;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        --cell: 54px;
+      }
+      html.touch #cabinet { grid-area: cab; height: auto; min-width: 0; min-height: 0; padding: 4px; gap: 4px; }
+      html.touch #hint { display: none; }
+      html.touch #bezel { padding: 4px; border-radius: 8px; }
+      html.touch .pad { display: grid; align-self: end; padding: 10px 16px 22px; }
+      #pad-left {
+        grid-area: left; justify-self: start;
+        grid-template: ". up ." var(--cell) "left mid right" var(--cell) ". down ." var(--cell) / var(--cell) var(--cell) var(--cell);
+      }
+      #pad-right {
+        grid-area: right; justify-self: end; align-items: center; justify-items: center; gap: 6px;
+        grid-template: ". pause" var(--cell) "b a" calc(var(--cell) * 2) / calc(var(--cell) * 1.3) calc(var(--cell) * 1.3);
+      }
+      .pad button {
+        margin: 0; padding: 0; border: 0; font: inherit; font-size: 16px; font-weight: 700;
+        color: #a39c94; background: linear-gradient(160deg, #2c2c37, #1a1a21);
+        box-shadow: inset 0 0 0 2px #34343f, 0 3px 0 #050507;
+        touch-action: none; user-select: none; -webkit-user-select: none;
+      }
+      .pad button.down { color: #ffec27; background: #34343f; box-shadow: inset 0 0 0 2px #ffec27; transform: translateY(2px); }
+      #pad-left button { border-radius: 8px; display: grid; place-items: center; }
+      #pad-left button::before { content: ""; border: 9px solid transparent; }
+      #pad-left [data-control="UP"]::before { border-bottom-color: currentColor; margin-top: -9px; }
+      #pad-left [data-control="DOWN"]::before { border-top-color: currentColor; margin-bottom: -9px; }
+      #pad-left [data-control="LEFT"]::before { border-right-color: currentColor; margin-left: -9px; }
+      #pad-left [data-control="RIGHT"]::before { border-left-color: currentColor; margin-right: -9px; }
+      #pad-left i { grid-area: mid; background: #1a1a21; box-shadow: inset 0 0 0 2px #34343f; }
+      #pad-right button { width: calc(var(--cell) * 1.2); height: calc(var(--cell) * 1.2); border-radius: 50%; font-size: 20px; }
+      #pad-right [data-control="A"] { grid-area: a; align-self: start; color: #ffec27; }
+      #pad-right [data-control="B"] { grid-area: b; align-self: end; }
+      #pad-right [data-control="PAUSE"] { grid-area: pause; width: var(--cell); height: calc(var(--cell) * 0.6); border-radius: 999px; font-size: 12px; }
+      @media (orientation: landscape) {
+        html.touch body { grid-template: "left cab right" minmax(0, 1fr) / auto minmax(0, 1fr) auto; --cell: 38px; }
+        html.touch #marquee { display: none; }
+        html.touch #cabinet { padding: 2px; }
+        html.touch .pad { padding: 4px 4px 12px; }
+      }
     </style>
   </head>
   <body>
@@ -51,6 +101,18 @@
       <div id="marquee">▚ Ember Quest</div>
       <div id="bezel"><div id="screen"></div></div>
       <div id="hint">click the screen &amp; press a key to start</div>
+    </div>
+    <div id="pad-left" class="pad">
+      <button type="button" data-control="UP" style="grid-area: up" aria-label="Up"></button>
+      <button type="button" data-control="LEFT" style="grid-area: left" aria-label="Left"></button>
+      <i></i>
+      <button type="button" data-control="RIGHT" style="grid-area: right" aria-label="Right"></button>
+      <button type="button" data-control="DOWN" style="grid-area: down" aria-label="Down"></button>
+    </div>
+    <div id="pad-right" class="pad">
+      <button type="button" data-control="PAUSE" aria-label="Pause">P</button>
+      <button type="button" data-control="B" aria-label="B: back or gear">B</button>
+      <button type="button" data-control="A" aria-label="A: select">A</button>
     </div>
     <script type="module" src="/game/main.ts"></script>
   </body>
