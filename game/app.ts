@@ -1,8 +1,9 @@
 import {
-  createPixelCanvas, autoFit, bindTouchPad, createInput, createScenes, createParticles, createJuice, createAudio, createCrt, createRuntime,
+  createPixelCanvas, autoFit, fitDisplay, fillDisplay, bindTouchPad, createInput, createScenes, createParticles, createJuice, createAudio, createCrt, createRuntime,
 } from '../engine';
-import type { FitArea, PixelCanvas } from '../engine';
+import type { DisplayFit, FitArea, PixelCanvas } from '../engine';
 import { W, H } from './theme';
+import { noop } from './lookup';
 
 const HOLD_SCALE = 3;
 
@@ -42,13 +43,35 @@ function touchShell(): boolean {
   return coarse;
 }
 
-function displayDensity(): number {
-  return document.documentElement.classList.contains(TOUCH_CLASS) ? window.devicePixelRatio : 1;
+function shellFit(logical: FitArea, area: FitArea): DisplayFit {
+  const touch = document.documentElement.classList.contains(TOUCH_CLASS);
+  return touch ? fillDisplay(logical, area, window.devicePixelRatio) : fitDisplay(logical, area);
+}
+
+interface OrientationLock { lock(orientation: 'landscape'): Promise<void> }
+
+function canLock(orientation: object): orientation is OrientationLock {
+  return 'lock' in orientation && typeof orientation.lock === 'function';
+}
+
+function goFullscreen(): void {
+  const root = document.documentElement;
+  if (!document.fullscreenEnabled || document.fullscreenElement) {return;}
+  root.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => (canLock(screen.orientation) ? screen.orientation.lock('landscape') : undefined))
+    .catch(noop);
+}
+
+function offerFullscreen(touch: boolean): void {
+  if (!document.fullscreenEnabled) {return;}
+  document.documentElement.classList.add('can-fullscreen');
+  document.getElementById('fullscreen')?.addEventListener('click', goFullscreen);
+  if (touch) {window.addEventListener('pointerup', goFullscreen, { once: true });}
 }
 
 function mountCanvas(fixedScale: boolean): PixelCanvas {
   const pc = createPixelCanvas({ width: W, height: H, scale: HOLD_SCALE, parent: document.getElementById('screen') });
-  if (!fixedScale) {autoFit(pc, () => viewportArea(pc), undefined, displayDensity);}
+  if (!fixedScale) {autoFit(pc, () => viewportArea(pc), shellFit);}
   return pc;
 }
 
@@ -62,6 +85,7 @@ export function createApp(fixedScale = false) {
   );
   bindTouchPad(input);
   window.addEventListener('pointerup', () => { audio.unlock(); });
+  if (!fixedScale) {offerFullscreen(touch);}
   const scenes = createScenes();
   const particles = createParticles({ width: W, height: H, ambient: 'embers' });
   const juice = createJuice();

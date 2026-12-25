@@ -7,7 +7,7 @@ export { bindTouchPad } from './touch';
 export { createScenes } from './scenes';
 export type { SceneMachine } from './scenes';
 
-export { createPixelCanvas, fitDisplay, autoFit } from './canvas';
+export { createPixelCanvas, fitDisplay, fillDisplay, autoFit } from './canvas';
 export type { PixelCanvas, FitArea, DisplayFit } from './canvas';
 export { makeSprite, flipSprite, drawSprite, rotateSprite } from './sprite';
 export type { Sprite, SpriteMap, SpriteDrawOptions } from './sprite';

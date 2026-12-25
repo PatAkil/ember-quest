@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <meta name="theme-color" content="#0b0b0f" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -58,17 +60,22 @@
         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
         --cell: 54px;
       }
-      html.touch #cabinet { grid-area: cab; height: auto; min-width: 0; min-height: 0; padding: 4px; gap: 4px; }
+      html.touch #cabinet { grid-area: cab; height: auto; min-width: 0; min-height: 0; padding: 0; gap: 6px; }
       html.touch #hint { display: none; }
-      html.touch #bezel { padding: 4px; border-radius: 8px; }
+      html.touch #bezel { padding: 0; border-radius: 0; box-shadow: none; background: none; }
       html.touch .pad { display: grid; align-self: end; padding: 10px 16px 22px; }
+      #rotate { display: none; color: #a39c94; font-size: 11px; line-height: 14px; letter-spacing: 0.1em; text-transform: uppercase; }
+      html.touch #rotate { display: block; }
+      #fullscreen { display: none; }
+      html.can-fullscreen #fullscreen { display: block; }
+      html:fullscreen #fullscreen { display: none; }
       #pad-left {
         grid-area: left; justify-self: start;
         grid-template: ". up ." var(--cell) "left mid right" var(--cell) ". down ." var(--cell) / var(--cell) var(--cell) var(--cell);
       }
       #pad-right {
         grid-area: right; justify-self: end; align-items: center; justify-items: center; gap: 6px;
-        grid-template: ". pause" var(--cell) "b a" calc(var(--cell) * 2) / calc(var(--cell) * 1.3) calc(var(--cell) * 1.3);
+        grid-template: "full pause" var(--cell) "b a" calc(var(--cell) * 2) / calc(var(--cell) * 1.3) calc(var(--cell) * 1.3);
       }
       .pad button {
         margin: 0; padding: 0; border: 0; font: inherit; font-size: 16px; font-weight: 700;
@@ -87,12 +94,17 @@
       #pad-right button { width: calc(var(--cell) * 1.2); height: calc(var(--cell) * 1.2); border-radius: 50%; font-size: 20px; }
       #pad-right [data-control="A"] { grid-area: a; align-self: start; color: #ffec27; }
       #pad-right [data-control="B"] { grid-area: b; align-self: end; }
-      #pad-right [data-control="PAUSE"] { grid-area: pause; width: var(--cell); height: calc(var(--cell) * 0.6); border-radius: 999px; font-size: 12px; }
+      #pad-right [data-control="PAUSE"], #pad-right #fullscreen { width: var(--cell); height: calc(var(--cell) * 0.6); border-radius: 999px; font-size: 12px; }
+      #pad-right [data-control="PAUSE"] { grid-area: pause; }
+      #pad-right #fullscreen { grid-area: full; font-size: 9px; letter-spacing: 0.05em; }
       @media (orientation: landscape) {
-        html.touch body { grid-template: "left cab right" minmax(0, 1fr) / auto minmax(0, 1fr) auto; --cell: 38px; }
-        html.touch #marquee { display: none; }
-        html.touch #cabinet { padding: 2px; }
-        html.touch .pad { padding: 4px 4px 12px; }
+        html.touch body {
+          grid-template: "left cab right" minmax(0, 1fr) / auto minmax(0, 1fr) auto; --cell: 38px;
+          padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+        }
+        html.touch #marquee, html.touch #rotate { display: none; }
+        html.touch #cabinet { gap: 0; }
+        html.touch .pad { padding: 2px 2px 14px; }
       }
     </style>
   </head>
@@ -100,6 +112,7 @@
     <div id="cabinet">
       <div id="marquee">▚ Ember Quest</div>
       <div id="bezel"><div id="screen"></div></div>
+      <div id="rotate">turn the phone sideways for a bigger screen</div>
       <div id="hint">click the screen &amp; press a key to start</div>
     </div>
     <div id="pad-left" class="pad">
@@ -110,6 +123,7 @@
       <button type="button" data-control="DOWN" style="grid-area: down" aria-label="Down"></button>
     </div>
     <div id="pad-right" class="pad">
+      <button type="button" id="fullscreen" aria-label="Full screen">FULL</button>
       <button type="button" data-control="PAUSE" aria-label="Pause">P</button>
       <button type="button" data-control="B" aria-label="B: back or gear">B</button>
       <button type="button" data-control="A" aria-label="A: select">A</button>
